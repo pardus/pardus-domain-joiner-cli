@@ -46,11 +46,16 @@ Leave a joined domain.
 
 * `user`: Username (required)
 * `-p --password`: Password (optional, program will ask if not provided)
+* `--ca-cert FILE`: CA certificate of the server (optional, the system certificates are used if not provided)
+* `--no-starttls`: Do not encrypt the LDAP connection. The password is sent unencrypted, use it only if the server has no certificate.
+
+The credentials are checked on the LDAP server with StartTLS and the certificate of the server is verified. If the certificate authority of your domain is not trusted by the system, give its certificate with `--ca-cert`.
 
 **Example Usage:**
 
 ```bash
 sudo pardus-domain-joiner-cli leave admin
+sudo pardus-domain-joiner-cli leave admin --ca-cert /etc/ssl/certs/example-ca.pem
 ```
 
 The program will prompt for a password.

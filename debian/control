@@ -10,7 +10,7 @@ Package: pardus-domain-joiner-cli
 Architecture: all
 Depends: python3 (>=3.5),
          python3-apt,
-         pardus-lib-domain-joiner,
+         pardus-lib-domain-joiner (>= 0.2.9),
          krb5-user, 
          samba,
          cifs-utils,

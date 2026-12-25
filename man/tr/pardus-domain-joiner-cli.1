@@ -73,11 +73,23 @@ Kullanıcı adı (zorunlu).
 .B -p, --password
 Parola. Verilmezse istenir.
 
+.TP
+.B --ca-cert DOSYA
+Sunucunun CA sertifikası. Kimlik bilgileri LDAP sunucusunda StartTLS ile
+denetlenir ve sunucunun sertifikası doğrulanır. Bu seçenek verilmezse sistemin
+sertifikaları kullanılır.
+
+.TP
+.B --no-starttls
+LDAP bağlantısını şifreleme. Parola şifrelenmeden gönderilir, yalnızca
+sunucunun sertifikası yoksa kullanın.
+
 .PP
 Örnek kullanım:
 .PP
 .EX
 sudo pardus-domain-joiner-cli leave admin
+sudo pardus-domain-joiner-cli leave admin --ca-cert /etc/ssl/certs/example-ca.pem
 .EE
 
 ---

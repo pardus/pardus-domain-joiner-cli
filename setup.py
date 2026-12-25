@@ -13,8 +13,8 @@ def create_mo_files():
         if po.endswith(".po"):
             os.makedirs("{}/{}/LC_MESSAGES".format(podir, po.split(".po")[0]), exist_ok=True)
             mo_file = "{}/{}/LC_MESSAGES/{}".format(podir, po.split(".po")[0], "pardus-domain-joiner-cli.mo")
-            msgfmt_cmd = 'msgfmt {} -o {}'.format(podir + "/" + po, mo_file)
-            subprocess.call(msgfmt_cmd, shell=True)
+            # No shell here, a file name must not be able to add commands
+            subprocess.call(["msgfmt", podir + "/" + po, "-o", mo_file])
             mo.append(("/usr/share/locale/" + po.split(".po")[0] + "/LC_MESSAGES",
                        ["po/" + po.split(".po")[0] + "/LC_MESSAGES/pardus-domain-joiner-cli.mo"]))
     return mo

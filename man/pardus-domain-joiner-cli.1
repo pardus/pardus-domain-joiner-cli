@@ -73,11 +73,23 @@ Username (required).
 .B -p, --password
 Password. If not supplied, it will be asked interactively.
 
+.TP
+.B --ca-cert FILE
+CA certificate of the server. The credentials are checked on the LDAP server
+with StartTLS and the certificate of the server is verified. The system
+certificates are used if this option is not given.
+
+.TP
+.B --no-starttls
+Do not encrypt the LDAP connection. The password is sent unencrypted, use it
+only if the server has no certificate.
+
 .PP
 Example:
 .PP
 .EX
 sudo pardus-domain-joiner-cli leave admin
+sudo pardus-domain-joiner-cli leave admin --ca-cert /etc/ssl/certs/example-ca.pem
 .EE
 
 ---

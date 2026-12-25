@@ -4,6 +4,7 @@
 import argparse
 import getpass
 import os
+import signal
 import sys
 
 import ldap
@@ -21,7 +22,11 @@ if not os.path.exists(localedir):
     localedir = '/usr/share/locale'
 
 SYSTEM_LANGUAGE = os.environ.get("LANG")
-locale.setlocale(locale.LC_ALL, os.environ.get("LANG"))
+try:
+    locale.setlocale(locale.LC_ALL, os.environ.get("LANG"))
+except locale.Error:
+    # LANG can name a locale that is not generated on this system
+    pass
 
 locale.bindtextdomain('pardus-domain-joiner-cli', localedir)
 locale.textdomain('pardus-domain-joiner-cli')
@@ -81,9 +86,8 @@ def save_config(model):
     ConfigManager.save_config(config)
 
 
-def authenticate_user_in_ad(domain, username, password):
+def authenticate_user_in_ad(domain, username, password, starttls=True, ca_cert=None):
     ldap_user = f"{username}@{domain}"
-    ldap_conn = domain_joiner_ldap.LDAP(domain, ldap_user, password)
 
     try:
         if not username or not password:
@@ -91,6 +95,11 @@ def authenticate_user_in_ad(domain, username, password):
             logger.error(_("no username or password"))
             return None
 
+        # With StartTLS the certificate of the server is verified and the
+        # password is not sent if that fails
+        ldap_conn = domain_joiner_ldap.LDAP(
+            domain, ldap_user, password, starttls=starttls, ca_cert=ca_cert
+        )
         ldap_conn.authenticate()
 
     except ldap.INVALID_CREDENTIALS:
@@ -101,6 +110,16 @@ def authenticate_user_in_ad(domain, username, password):
         #print(_("Server is not reachable."))
         logger.exception(_("Server is not reachable."))
         return None
+    except (ldap.CONNECT_ERROR, ldap.PROTOCOL_ERROR) as err:
+        if starttls:
+            logger.error(
+                _(
+                    "Encrypted connection could not be established. "
+                    "Give the CA certificate of the server with --ca-cert."
+                )
+            )
+        logger.error(_("LDAP Error: %s"), err)
+        return None
     except ldap.LDAPError as err:
         #print(_("LDAP Error:"), err)
         logger.exception(_("LDAP Error: %s"), err)
@@ -110,14 +129,12 @@ def authenticate_user_in_ad(domain, username, password):
         logger.exception(_("LDAP Authenticate Exception: %s"), e)
         return None
     else:
+        # The connection is authenticated, the password is not needed anymore
+        ldap_conn.password = None
         return ldap_conn
 
 
-def check_hostname_in_ad(domain, hostname, username, password):
-    ldap_conn = authenticate_user_in_ad(domain, username, password)
-    if ldap_conn is None:
-        return False
-
+def check_hostname_in_ad(ldap_conn, hostname):
     try:
         #print(_("Checking if hostname {} exists in AD...").format(hostname))
         logger.info(_("Checking if hostname %s exists in AD..."), hostname)
@@ -143,6 +160,16 @@ def check_hostname_in_ad(domain, hostname, username, password):
             pass
 
 
+def on_interrupt(signum, frame):
+    # The computer account is already created. The remaining steps are short,
+    # stopping now would leave a membership that is only half configured.
+    if domain_operations.join_committed:
+        return
+
+    # Stops the running command and lets join() undo its changes
+    raise KeyboardInterrupt
+
+
 def join_domain(
     hostname, domain, user, password, ouaddress, connection_type, workgroup
 ):
@@ -155,16 +182,27 @@ def join_domain(
     if hostname is None:
         hostname = os.uname()[1]
 
-    result = domain_operations.join(
-        hostname,
-        domain,
-        user,
-        password,
-        ouaddress=ouaddress,
-        realmd=connection_type == "sssd",
-        winbind=connection_type == "winbind",
-        workgroup=workgroup,
-    )
+    old_sigint = signal.signal(signal.SIGINT, on_interrupt)
+    old_sigterm = signal.signal(signal.SIGTERM, on_interrupt)
+
+    try:
+        result = domain_operations.join(
+            hostname,
+            domain,
+            user,
+            password,
+            ouaddress=ouaddress,
+            realmd=connection_type == "sssd",
+            winbind=connection_type == "winbind",
+            workgroup=workgroup,
+        )
+    except KeyboardInterrupt:
+        # The library has undone its changes
+        logger.error(_("Joining is cancelled."))
+        sys.exit(130)
+    finally:
+        signal.signal(signal.SIGINT, old_sigint)
+        signal.signal(signal.SIGTERM, old_sigterm)
 
     if result:
         for category, pattern in error_patterns.items():
@@ -172,6 +210,9 @@ def join_domain(
                 if key in result:
                     #print(message)
                     logger.error(message)
+
+        # The library has logged the error and restored the system
+        sys.exit(1)
 
     ouaddress = ouaddress or ""
 
@@ -184,27 +225,38 @@ def join_domain(
     save_config(model)
 
 
-def leave_domain(username, password):
-    config = read_config()
-    connection_type = config.connection_type
-    domain = config.domain
-    hostname = config.hostname
+def leave_domain(username, password, domain, connection_type, starttls, ca_cert):
+    # The domain and the connection type are the ones that the system
+    # reports. The config file is not used for this, it can be old.
+    hostname = os.uname()[1]
 
     is_winbind = connection_type == "winbind"
 
-    ldap_auth = authenticate_user_in_ad(domain, username, password)
-    if ldap_auth is None:
+    ldap_conn = authenticate_user_in_ad(domain, username, password, starttls, ca_cert)
+    if ldap_conn is None:
         #print(_("Authentication failed. Cannot leave the domain"))
         logger.error(_("Authentication failed. Cannot leave the domain"))
         sys.exit(1)
 
-    domain_operations.leave(
+    error = domain_operations.leave(
         user=username,
         password=password,
         winbind=is_winbind,
         realmd=(not is_winbind),
     )
-    check_hostname_in_ad(domain, hostname, username, password)
+
+    if error:
+        try:
+            ldap_conn._unbind_connection()
+        except Exception:
+            pass
+
+        # The library has logged the error
+        logger.error(_("Leaving the domain failed."))
+        sys.exit(1)
+
+    # The same connection is used, the password is not sent again
+    check_hostname_in_ad(ldap_conn, hostname)
     #print(_("Successfully left the domain. Please restart your computer."))
     logger.info(_("Successfully left the domain. Please restart your computer."))
 
@@ -224,7 +276,9 @@ def status():
 
 
 def change_hostname(hostname):
-    domain_operations.config_manager.set_hostname(hostname)
+    # The library logs why the hostname is rejected
+    if not domain_operations.config_manager.set_hostname(hostname):
+        sys.exit(1)
 
 
 def main():
@@ -258,6 +312,16 @@ def main():
     leave_parser = subparser.add_parser("leave", help=_("Leave the domain"))
     leave_parser.add_argument("user", help=_("Username"))
     leave_parser.add_argument("-p", "--password", help=_("User password"))
+    leave_parser.add_argument(
+        "--ca-cert",
+        metavar="FILE",
+        help=_("CA certificate of the server, the system certificates are used if not given"),
+    )
+    leave_parser.add_argument(
+        "--no-starttls",
+        action="store_true",
+        help=_("Do not encrypt the LDAP connection, the password is sent unencrypted"),
+    )
 
     # status
     subparser.add_parser("status", help=_("Check domain status"))
@@ -273,8 +337,14 @@ def main():
     args = parser.parse_args()
     model = read_config()
 
-    if hasattr(args, "password") and not args.password:
-        args.password = getpass.getpass(_("Password for {}: ").format(args.user))
+    if hasattr(args, "password"):
+        if args.password:
+            # The arguments of a process can be seen by every user
+            logger.warning(
+                _("A password given with -p is visible to other users, prefer the prompt.")
+            )
+        else:
+            args.password = getpass.getpass(_("Password for {}: ").format(args.user))
 
     if args.command == "join":
         status()
@@ -288,12 +358,23 @@ def main():
             workgroup=getattr(args, "workgroup", None),
         )
     elif args.command == "leave":
-        joined_domain_name = domain_operations.list(realmd=True) or domain_operations.list(winbind=True)
+        connection_type = "sssd"
+        joined_domain_name = domain_operations.list(realmd=True)
+        if not joined_domain_name:
+            connection_type = "winbind"
+            joined_domain_name = domain_operations.list(winbind=True)
         if not joined_domain_name:
             #print(_("This machine has not joined the domain before."))
             logger.warning(_("This machine has not joined the domain before."))
             sys.exit(1)
-        leave_domain(username=args.user, password=args.password)
+        leave_domain(
+            username=args.user,
+            password=args.password,
+            domain=joined_domain_name.strip(),
+            connection_type=connection_type,
+            starttls=not args.no_starttls,
+            ca_cert=args.ca_cert,
+        )
     elif args.command == "status":
         status()
     elif args.command == "info":

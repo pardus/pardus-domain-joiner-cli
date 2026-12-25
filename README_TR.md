@@ -44,11 +44,16 @@ Dahil edilmiş olduğunuz etki alanından ayrılın.
 
 * `user`: Kullanıcı adı (zorunlu)
 * `-p --password`: Parola (isteğe bağlı, sorulur)
+* `--ca-cert DOSYA`: Sunucunun CA sertifikası (isteğe bağlı, verilmezse sistemin sertifikaları kullanılır)
+* `--no-starttls`: LDAP bağlantısını şifreleme. Parola şifrelenmeden gönderilir, yalnızca sunucunun sertifikası yoksa kullanın.
+
+Kimlik bilgileri LDAP sunucusunda StartTLS ile denetlenir ve sunucunun sertifikası doğrulanır. Etki alanınızın sertifika otoritesine sistem güvenmiyorsa sertifikasını `--ca-cert` ile verin.
 
 **Örnek Kullanım:**
 
 ```bash
 pardus-domain-joiner-cli leave admin
+pardus-domain-joiner-cli leave admin --ca-cert /etc/ssl/certs/example-ca.pem
 ```
 
 Program parolayı soracaktır.
