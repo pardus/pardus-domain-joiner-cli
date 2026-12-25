@@ -87,13 +87,19 @@ def save_config(model):
 
 
 def authenticate_user_in_ad(domain, username, password, starttls=True, ca_cert=None):
+    """Check the credentials on the LDAP server.
+
+    Returns the connection and whether the server refused the credentials.
+    Both are empty if the server could not be asked, for example when it is
+    not reachable or can not encrypt the connection.
+    """
     ldap_user = f"{username}@{domain}"
 
     try:
         if not username or not password:
             #print(_("no username or password"))
             logger.error(_("no username or password"))
-            return None
+            return None, True
 
         # With StartTLS the certificate of the server is verified and the
         # password is not sent if that fails
@@ -105,11 +111,11 @@ def authenticate_user_in_ad(domain, username, password, starttls=True, ca_cert=N
     except ldap.INVALID_CREDENTIALS:
         #print(_("Invalid credentials."))
         logger.warning(_("Invalid credentials."))
-        return None
+        return None, True
     except ldap.SERVER_DOWN:
         #print(_("Server is not reachable."))
-        logger.exception(_("Server is not reachable."))
-        return None
+        logger.error(_("Server is not reachable."))
+        return None, False
     except (ldap.CONNECT_ERROR, ldap.PROTOCOL_ERROR, ldap.UNAVAILABLE) as err:
         if starttls and isinstance(err, ldap.CONNECT_ERROR):
             # The certificate of the server is not trusted or has another name
@@ -129,19 +135,19 @@ def authenticate_user_in_ad(domain, username, password, starttls=True, ca_cert=N
                 )
             )
         logger.error(_("LDAP Error: %s"), err)
-        return None
+        return None, False
     except ldap.LDAPError as err:
         #print(_("LDAP Error:"), err)
         logger.exception(_("LDAP Error: %s"), err)
-        return None
+        return None, False
     except Exception as e:
         #print(_("LDAP Authenticate Exception:"), e)
         logger.exception(_("LDAP Authenticate Exception: %s"), e)
-        return None
+        return None, False
     else:
         # The connection is authenticated, the password is not needed anymore
         ldap_conn.password = None
-        return ldap_conn
+        return ldap_conn, False
 
 
 def check_hostname_in_ad(ldap_conn, hostname):
@@ -242,11 +248,24 @@ def leave_domain(username, password, domain, connection_type, starttls, ca_cert)
 
     is_winbind = connection_type == "winbind"
 
-    ldap_conn = authenticate_user_in_ad(domain, username, password, starttls, ca_cert)
-    if ldap_conn is None:
+    ldap_conn, refused = authenticate_user_in_ad(
+        domain, username, password, starttls, ca_cert
+    )
+    if refused:
         #print(_("Authentication failed. Cannot leave the domain"))
         logger.error(_("Authentication failed. Cannot leave the domain"))
         sys.exit(1)
+
+    if ldap_conn is None:
+        # Only a refusal of the server stops the leave. The leave command
+        # authenticates with Kerberos itself and does not need this connection.
+        logger.warning(
+            _(
+                "The credentials could not be checked on the LDAP server. "
+                "Leaving continues, the computer account may remain in "
+                "Active Directory if they are wrong."
+            )
+        )
 
     error = domain_operations.leave(
         user=username,
@@ -257,7 +276,8 @@ def leave_domain(username, password, domain, connection_type, starttls, ca_cert)
 
     if error:
         try:
-            ldap_conn._unbind_connection()
+            if ldap_conn:
+                ldap_conn._unbind_connection()
         except Exception:
             pass
 
@@ -265,8 +285,13 @@ def leave_domain(username, password, domain, connection_type, starttls, ca_cert)
         logger.error(_("Leaving the domain failed."))
         sys.exit(1)
 
-    # The same connection is used, the password is not sent again
-    check_hostname_in_ad(ldap_conn, hostname)
+    if ldap_conn:
+        # The same connection is used, the password is not sent again
+        check_hostname_in_ad(ldap_conn, hostname)
+    else:
+        logger.warning(
+            _("Could not check if the computer still exists in Active Directory.")
+        )
     #print(_("Successfully left the domain. Please restart your computer."))
     logger.info(_("Successfully left the domain. Please restart your computer."))
 
