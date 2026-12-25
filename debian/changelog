@@ -1,3 +1,12 @@
+pardus-domain-joiner-cli (1.2.0) yirmiuc; urgency=medium
+
+  * fix: explain a failed StartTLS when the server has no certificate
+  * chore: update translations
+  * fix: only refused credentials stop the leave
+  * chore: update translations
+
+ -- Emin Fedar <emin.fedar@pardus.org.tr>  Fri, 25 Dec 2026 15:22:03 +0300
+
 pardus-domain-joiner-cli (1.1.3) unstable; urgency=medium
 
   * fix: encrypted LDAP bind, report failures, follow library 0.2.9
