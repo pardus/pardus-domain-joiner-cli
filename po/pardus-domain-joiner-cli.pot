@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:53+0300\n"
+"POT-Creation-Date: 2026-12-25 14:16+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,146 +42,153 @@ msgstr ""
 msgid "Server is not reachable."
 msgstr ""
 
-#: src/Main.py:117
+#: src/Main.py:118
 msgid ""
 "Encrypted connection could not be established. Give the CA certificate of "
 "the server with --ca-cert."
 msgstr ""
 
-#: src/Main.py:121 src/Main.py:125
+#: src/Main.py:126
+msgid ""
+"The server could not start an encrypted connection, it may have no "
+"certificate. --no-starttls connects without encryption, the password is then "
+"sent unencrypted."
+msgstr ""
+
+#: src/Main.py:131 src/Main.py:135
 #, python-format
 msgid "LDAP Error: %s"
 msgstr ""
 
-#: src/Main.py:129 src/Main.py:154
+#: src/Main.py:139 src/Main.py:164
 #, python-format
 msgid "LDAP Authenticate Exception: %s"
 msgstr ""
 
-#: src/Main.py:140
+#: src/Main.py:150
 #, python-format
 msgid "Checking if hostname %s exists in AD..."
 msgstr ""
 
-#: src/Main.py:143
+#: src/Main.py:153
 #, python-format
 msgid "Hostname exists in AD: %s"
 msgstr ""
 
-#: src/Main.py:147
+#: src/Main.py:157
 msgid "Your computer still exists in Active Directory."
 msgstr ""
 
-#: src/Main.py:150
+#: src/Main.py:160
 #, python-format
 msgid "Other LDAPError: %s"
 msgstr ""
 
-#: src/Main.py:201
+#: src/Main.py:211
 msgid "Joining is cancelled."
 msgstr ""
 
-#: src/Main.py:238
+#: src/Main.py:248
 msgid "Authentication failed. Cannot leave the domain"
 msgstr ""
 
-#: src/Main.py:255
+#: src/Main.py:265
 msgid "Leaving the domain failed."
 msgstr ""
 
-#: src/Main.py:261
+#: src/Main.py:271
 msgid "Successfully left the domain. Please restart your computer."
 msgstr ""
 
-#: src/Main.py:268 src/Main.py:274
+#: src/Main.py:278 src/Main.py:284
 #, python-format
 msgid "joined=%s"
 msgstr ""
 
-#: src/Main.py:286
+#: src/Main.py:296
 msgid "CLI application for Pardus Domain Joiner. You must run it with sudo."
 msgstr ""
 
-#: src/Main.py:293
+#: src/Main.py:303
 msgid "show this help message and exit"
 msgstr ""
 
-#: src/Main.py:299
+#: src/Main.py:309
 msgid "Show version"
 msgstr ""
 
-#: src/Main.py:302
+#: src/Main.py:312
 msgid "Join a machine to the domain"
 msgstr ""
 
-#: src/Main.py:304 src/Main.py:331
+#: src/Main.py:314 src/Main.py:341
 msgid "Domain name"
 msgstr ""
 
-#: src/Main.py:305 src/Main.py:313
+#: src/Main.py:315 src/Main.py:323
 msgid "Username"
 msgstr ""
 
-#: src/Main.py:306 src/Main.py:314
+#: src/Main.py:316 src/Main.py:324
 msgid "User password"
 msgstr ""
 
-#: src/Main.py:307
+#: src/Main.py:317
 msgid "Organizational unit"
 msgstr ""
 
-#: src/Main.py:312
+#: src/Main.py:322
 msgid "Leave the domain"
 msgstr ""
 
-#: src/Main.py:318
+#: src/Main.py:328
 msgid ""
 "CA certificate of the server, the system certificates are used if not given"
 msgstr ""
 
-#: src/Main.py:323
+#: src/Main.py:333
 msgid "Do not encrypt the LDAP connection, the password is sent unencrypted"
 msgstr ""
 
-#: src/Main.py:327
+#: src/Main.py:337
 msgid "Check domain status"
 msgstr ""
 
-#: src/Main.py:330
+#: src/Main.py:340
 msgid "Show discovered domain name"
 msgstr ""
 
-#: src/Main.py:334
+#: src/Main.py:344
 msgid "Change the hostname"
 msgstr ""
 
-#: src/Main.py:335
+#: src/Main.py:345
 msgid "Hostname"
 msgstr ""
 
-#: src/Main.py:344
+#: src/Main.py:354
 msgid "A password given with -p is visible to other users, prefer the prompt."
 msgstr ""
 
-#: src/Main.py:347
+#: src/Main.py:357
 msgid "Password for {}: "
 msgstr ""
 
-#: src/Main.py:368
+#: src/Main.py:378
 msgid "This machine has not joined the domain before."
 msgstr ""
 
-#: src/Main.py:384
+#: src/Main.py:394
 #, python-format
 msgid "Domain discovered: %s"
 msgstr ""
 
-#: src/Main.py:387
+#: src/Main.py:397
 #, python-format
 msgid "Server not found: %s"
 msgstr ""
 
-#: src/Main.py:397 src/Main.py:400
+#: src/Main.py:407 src/Main.py:410
 #, python-format
 msgid "Version: %s"
 msgstr ""
