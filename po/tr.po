@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:16+0300\n"
+"POT-Creation-Date: 2026-12-25 15:00+0300\n"
 "PO-Revision-Date: 2025-11-18 10:59+0300\n"
 "Last-Translator: busra.cagliyan <busra.cagliyan@pardus.org.tr>\n"
 "Language-Team: Turkish <dev@pardus.org.tr>\n"
@@ -34,26 +34,26 @@ msgstr ""
 "Uyarı: Workgroup boş. Bunu --workgroup parametresini kullanarak "
 "ayarlayabilirsiniz."
 
-#: src/Main.py:95
+#: src/Main.py:101
 msgid "no username or password"
 msgstr "Parolayı ve kullanıcı adını giriniz!"
 
-#: src/Main.py:107
+#: src/Main.py:113
 msgid "Invalid credentials."
 msgstr "Geçersiz kimlik bilgileri."
 
-#: src/Main.py:111
+#: src/Main.py:117
 msgid "Server is not reachable."
 msgstr "Sunucuya ulaşılamıyor."
 
-#: src/Main.py:118
+#: src/Main.py:124
 msgid ""
 "Encrypted connection could not be established. Give the CA certificate of "
 "the server with --ca-cert."
 msgstr ""
 "Şifreli bağlantı kurulamadı. Sunucunun CA sertifikasını --ca-cert ile verin."
 
-#: src/Main.py:126
+#: src/Main.py:132
 msgid ""
 "The server could not start an encrypted connection, it may have no "
 "certificate. --no-starttls connects without encryption, the password is then "
@@ -62,145 +62,158 @@ msgstr ""
 "Sunucu şifreli bağlantı başlatamadı, sertifikası olmayabilir. --no-starttls "
 "şifrelemeden bağlanır, bu durumda parola şifrelenmeden gönderilir."
 
-#: src/Main.py:131 src/Main.py:135
+#: src/Main.py:137 src/Main.py:141
 #, python-format
 msgid "LDAP Error: %s"
 msgstr "LDAP Hatası: %s"
 
-#: src/Main.py:139 src/Main.py:164
+#: src/Main.py:145 src/Main.py:170
 #, python-format
 msgid "LDAP Authenticate Exception: %s"
 msgstr "LDAP Kimlik Doğrulama İstisnası: %s"
 
-#: src/Main.py:150
+#: src/Main.py:156
 #, python-format
 msgid "Checking if hostname %s exists in AD..."
 msgstr "AD'de %s bilgisayar isminin var olup olmadığı kontrol ediliyor..."
 
-#: src/Main.py:153
+#: src/Main.py:159
 #, python-format
 msgid "Hostname exists in AD: %s"
 msgstr "Bilgisayar ismi AD'de var: %s"
 
-#: src/Main.py:157
+#: src/Main.py:163
 msgid "Your computer still exists in Active Directory."
 msgstr "Bilgisayarınız hala Active Directory'de bulunmaktadır."
 
-#: src/Main.py:160
+#: src/Main.py:166
 #, python-format
 msgid "Other LDAPError: %s"
 msgstr "Diğer LDAPError: %s"
 
-#: src/Main.py:211
+#: src/Main.py:217
 msgid "Joining is cancelled."
 msgstr "Katılma iptal edildi."
 
-#: src/Main.py:248
+#: src/Main.py:256
 msgid "Authentication failed. Cannot leave the domain"
 msgstr "Kimlik doğrulama başarısız oldu. Etki alanından ayrılamazsınız"
 
-#: src/Main.py:265
+#: src/Main.py:264
+msgid ""
+"The credentials could not be checked on the LDAP server. Leaving continues, "
+"the computer account may remain in Active Directory if they are wrong."
+msgstr ""
+"Kimlik bilgileri LDAP sunucusunda denetlenemedi. Ayrılma işlemi devam "
+"ediyor, bilgiler yanlışsa bilgisayar hesabı Active Directory'de kalabilir."
+
+#: src/Main.py:285
 msgid "Leaving the domain failed."
 msgstr "Etki alanından ayrılma başarısız oldu."
 
-#: src/Main.py:271
+#: src/Main.py:293
+msgid "Could not check if the computer still exists in Active Directory."
+msgstr ""
+"Bilgisayarın Active Directory'de hala bulunup bulunmadığı denetlenemedi."
+
+#: src/Main.py:296
 msgid "Successfully left the domain. Please restart your computer."
 msgstr ""
 "Etki alanından başarıyla ayrıldınız. Lütfen bilgisayarınızı yeniden başlatın."
 
-#: src/Main.py:278 src/Main.py:284
+#: src/Main.py:303 src/Main.py:309
 #, python-format
 msgid "joined=%s"
 msgstr "katıldı=%s"
 
-#: src/Main.py:296
+#: src/Main.py:321
 msgid "CLI application for Pardus Domain Joiner. You must run it with sudo."
 msgstr ""
 "Pardus domain joiner için CLI uygulaması. Bunu sudo ile çalıştırmanız "
 "gerekiyor."
 
-#: src/Main.py:303
+#: src/Main.py:328
 msgid "show this help message and exit"
 msgstr "yardım mesajını göster ve çık"
 
-#: src/Main.py:309
+#: src/Main.py:334
 msgid "Show version"
 msgstr "Sürümü göster"
 
-#: src/Main.py:312
+#: src/Main.py:337
 msgid "Join a machine to the domain"
 msgstr "Etki alanına dahil edin"
 
-#: src/Main.py:314 src/Main.py:341
+#: src/Main.py:339 src/Main.py:366
 msgid "Domain name"
 msgstr "Etki alanı adı"
 
-#: src/Main.py:315 src/Main.py:323
+#: src/Main.py:340 src/Main.py:348
 msgid "Username"
 msgstr "Etki alanı kullanıcı adı"
 
-#: src/Main.py:316 src/Main.py:324
+#: src/Main.py:341 src/Main.py:349
 msgid "User password"
 msgstr "Etki alanı kullanıcısının parolası"
 
-#: src/Main.py:317
+#: src/Main.py:342
 msgid "Organizational unit"
 msgstr "Organizasyonel birim"
 
-#: src/Main.py:322
+#: src/Main.py:347
 msgid "Leave the domain"
 msgstr "Etki alanından ayrılın"
 
-#: src/Main.py:328
+#: src/Main.py:353
 msgid ""
 "CA certificate of the server, the system certificates are used if not given"
 msgstr "Sunucunun CA sertifikası, verilmezse sistemin sertifikaları kullanılır"
 
-#: src/Main.py:333
+#: src/Main.py:358
 msgid "Do not encrypt the LDAP connection, the password is sent unencrypted"
 msgstr "LDAP bağlantısını şifreleme, parola şifrelenmeden gönderilir"
 
-#: src/Main.py:337
+#: src/Main.py:362
 msgid "Check domain status"
 msgstr "Etki alanı durumunu kontrol edin"
 
-#: src/Main.py:340
+#: src/Main.py:365
 msgid "Show discovered domain name"
 msgstr "Etki alanı adını keşfedin"
 
-#: src/Main.py:344
+#: src/Main.py:369
 msgid "Change the hostname"
 msgstr "Bilgisayar adını değiştir"
 
-#: src/Main.py:345
+#: src/Main.py:370
 msgid "Hostname"
 msgstr "Bilgisayar adı"
 
-#: src/Main.py:354
+#: src/Main.py:379
 msgid "A password given with -p is visible to other users, prefer the prompt."
 msgstr ""
 "-p ile verilen parola diğer kullanıcılar tarafından görülebilir, sorulmasını "
 "tercih edin."
 
-#: src/Main.py:357
+#: src/Main.py:382
 msgid "Password for {}: "
 msgstr "{} için parola: "
 
-#: src/Main.py:378
+#: src/Main.py:403
 msgid "This machine has not joined the domain before."
 msgstr "Bu makine daha önce etki alanına katılmadı."
 
-#: src/Main.py:394
+#: src/Main.py:419
 #, python-format
 msgid "Domain discovered: %s"
 msgstr "Alan adı keşfedildi: %s"
 
-#: src/Main.py:397
+#: src/Main.py:422
 #, python-format
 msgid "Server not found: %s"
 msgstr "Sunucu bulunamadı: %s"
 
-#: src/Main.py:407 src/Main.py:410
+#: src/Main.py:432 src/Main.py:435
 #, python-format
 msgid "Version: %s"
 msgstr "Sürüm: %s"
