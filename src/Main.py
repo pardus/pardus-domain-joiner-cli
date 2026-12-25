@@ -110,12 +110,22 @@ def authenticate_user_in_ad(domain, username, password, starttls=True, ca_cert=N
         #print(_("Server is not reachable."))
         logger.exception(_("Server is not reachable."))
         return None
-    except (ldap.CONNECT_ERROR, ldap.PROTOCOL_ERROR) as err:
-        if starttls:
+    except (ldap.CONNECT_ERROR, ldap.PROTOCOL_ERROR, ldap.UNAVAILABLE) as err:
+        if starttls and isinstance(err, ldap.CONNECT_ERROR):
+            # The certificate of the server is not trusted or has another name
             logger.error(
                 _(
                     "Encrypted connection could not be established. "
                     "Give the CA certificate of the server with --ca-cert."
+                )
+            )
+        elif starttls:
+            # Active Directory answers with UNAVAILABLE if it has no certificate
+            logger.error(
+                _(
+                    "The server could not start an encrypted connection, "
+                    "it may have no certificate. --no-starttls connects without "
+                    "encryption, the password is then sent unencrypted."
                 )
             )
         logger.error(_("LDAP Error: %s"), err)
